@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LuMeL"
+rootProject.name = "LumeL"
 include(":app")
