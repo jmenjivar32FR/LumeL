@@ -1,0 +1,30 @@
+
+# Gradle
+.gradle/
+**/build/
+
+# Android local configuration
+local.properties
+
+# Android Studio
+*.iml
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+
+# Kotlin
+.kotlin/
+
+# Generated files
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing credentials - NEVER commit
+*.jks
+*.keystore
+key.properties
