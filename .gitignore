@@ -28,3 +28,6 @@ captures/
 *.jks
 *.keystore
 key.properties
+
+# Local Android Studio device selection
+.idea/deploymentTargetSelector.xml
