@@ -9,6 +9,8 @@ import androidx.room.Query
 import androidx.room.Update
 import com.lumel.app.data.local.entity.BookEntity
 import kotlinx.coroutines.flow.Flow
+import androidx.room.Transaction
+import com.lumel.app.data.local.relation.BookWithChapters
 
 @Dao
 interface BookDao {
@@ -27,4 +29,23 @@ interface BookDao {
 
     @Query("SELECT * FROM books WHERE id = :bookId LIMIT 1")
     suspend fun getById(bookId: Long): BookEntity?
+
+    @Transaction
+    @Query("""
+    SELECT * FROM books
+    ORDER BY createdAtEpochMillis DESC
+""")
+    fun observeAllWithChapters(): Flow<List<BookWithChapters>>
+
+
+    @Transaction
+    @Query("""
+    SELECT * FROM books
+    WHERE id = :bookId
+    LIMIT 1
+""")
+    suspend fun getWithChapters(
+        bookId: Long
+    ): BookWithChapters?
+
 }
