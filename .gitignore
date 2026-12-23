@@ -31,3 +31,4 @@ key.properties
 
 # Local Android Studio device selection
 .idea/deploymentTargetSelector.xml
+.idea/deviceManager.xml
