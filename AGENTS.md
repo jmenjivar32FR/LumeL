@@ -63,7 +63,7 @@ The active flow is **Library → Book detail → Timer**. The library is the ent
 
 `ui/reading/ReadingScreen.kt` and its ViewModel exist but are not connected to active navigation. `AppNavigation.kt` is empty. Do not treat a separate global Reading tab as part of the active design.
 
-Approved upcoming features:
+Approved product scope:
 
 - **Reading history and monthly calendar (Level 2):** mark dates with completed sessions. For a selected date, show the books read, duration, and chapters completed during each session. Reuse existing session data where possible; inspect schema and DAO before proposing a migration. No streaks or gamification.
 - **Reading statistics:** pages per minute, estimated remaining reading time, and a configurable daily reading goal, initially 30 minutes.
@@ -82,24 +82,33 @@ Keep these evidence levels separate. Source presence does not prove runtime beha
 - Active Compose library and book detail flow, chapter status/progress, and timer controls for starting, pausing, resuming, and finishing sessions.
 - Reading-session repository operations persist sessions and update book progress in a Room transaction on completion.
 - A separate `ReadingScreen` and ViewModel exist but are not connected to active navigation.
+- The active app provides library, monthly reading calendar, and statistics destinations. The timer remains inside book detail; no global Reading tab was added.
+- The calendar groups completed sessions by their finish date in the device's local time zone and shows the book, duration, and newly completed chapter count per session.
+- Statistics show pages per minute, total completed-session time, estimated remaining time when a book has enough reading data, and daily goal progress. The goal is configurable from 5 to 600 minutes and defaults to 30.
+- The daily goal is stored in local SharedPreferences; no Room schema change or migration was made.
+- Session runtime metadata stores the current Android boot count and an approximate boot epoch in local preferences. A changed boot marker or invalid monotonic anchor marks a running session `INTERRUPTED`, preserving only previously accumulated duration. The user can manually continue it, which starts a fresh monotonic interval.
+- The visual theme uses a custom parchment/forest palette, serif headings, decorative Compose elements, and animated destination changes. No personal illustrations or supplied dedication assets were present in the checked-in resources.
+- Release signing can read the owner's local, ignored `key.properties`; `SIGNING.md` documents required properties and verification.
 
-### Previously reported as tested
+### Tested in this branch
 
-- The developer reports a successful project compilation on their machine. The inspection environment could not verify it because `JAVA_HOME` was unset and no `java` executable was available on `PATH`.
-- The owner previously reported that the instrumented Room persistence test for creating and retrieving a book with chapters passed on an emulator.
+- `:app:assembleDebug`, `:app:testDebugUnitTest`, `:app:connectedDebugAndroidTest`, and `:app:assembleRelease` completed successfully with JDK 17.
+- Unit tests cover chapter-completion counting, local-zone day grouping, empty/zero-duration rate handling, estimated-time availability, monotonic-anchor safety, and pause/resume/interrupted-session duration behavior.
+- Four connected instrumentation tests passed on the Pixel 6 emulator: app context, existing book/chapter persistence, completed-session persistence/progress update, and simulated boot-count-change recovery.
+- The debug APK signature was verified with Android `apksigner`. Release compiled to `app-release-unsigned.apk` because this checkout has no `key.properties` or supplied signing credentials.
 
-### Previously reported as manually validated
+### Manually validated in this branch
 
 - The owner reported that the timer continued accounting for time while the emulator screen was locked. This is screen-lock behavior while the device remains running; it does not validate behavior after powering off or rebooting the device.
 - The owner confirmed that the active Library → Book detail → Chapters + Timer interface works in the emulator. This validates that interface flow; it does not validate session recovery after a complete device restart or power-off.
+- The updated app opened in the connected emulator without an Android runtime error. The calendar and statistics destinations rendered and exposed the expected month grid, goal, and empty-data states.
+- Manual end-to-end book creation and timer operation were not repeated in this branch; no sample book was created and no user book data was changed during manual validation.
 
 ### Pending
 
-- Reading history and the approved monthly calendar described above.
-- Approved reading statistics: pages per minute, estimated remaining time, and configurable daily goal (default 30 minutes).
-- Recovery of active sessions after a complete device restart or power-off; behavior is not implemented/validated and is distinct from screen-lock timing.
-- Final visual identity, supplied image integration, animations, and personalized dedication/messages.
-- Final regression checks and generation of the signed APK; signing remains pending.
+- Manual confirmation of restart recovery on a real device/emulator power cycle. Automated coverage simulated a changed boot count; it did not reboot the emulator.
+- Owner-provided personal illustrations, cover artwork, and dedication/message copy. The current checked-in resources contain app launcher graphics only; no personal imagery or dedication copy was supplied.
+- Final signed release APK. The release build is prepared but remains unsigned until the owner provides a keystore path, store password, key alias, and key password locally.
 
 ## Working rules
 

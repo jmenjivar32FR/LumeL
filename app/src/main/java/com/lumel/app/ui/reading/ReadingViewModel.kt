@@ -8,6 +8,7 @@ import com.lumel.app.domain.model.Book
 import com.lumel.app.domain.model.ReadingSession
 import com.lumel.app.domain.repository.BookRepository
 import com.lumel.app.domain.repository.ReadingSessionRepository
+import com.lumel.app.domain.repository.ReadingSettingsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,7 +18,8 @@ import kotlinx.coroutines.launch
 
 class ReadingViewModel(
     bookRepository: BookRepository,
-    private val sessionRepository: ReadingSessionRepository
+    private val sessionRepository: ReadingSessionRepository,
+    private val settingsRepository: ReadingSettingsRepository
 ) : ViewModel() {
 
     val books: StateFlow<List<Book>> =
@@ -33,6 +35,15 @@ class ReadingViewModel(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = null
         )
+
+    val completedSessions: StateFlow<List<ReadingSession>> =
+        sessionRepository.observeCompletedSessions().stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList()
+        )
+
+    val dailyGoalMinutes: StateFlow<Int> = settingsRepository.dailyGoalMinutes
 
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage
@@ -82,6 +93,10 @@ class ReadingViewModel(
         }
     }
 
+    fun updateDailyGoal(minutes: Int) {
+        execute { settingsRepository.setDailyGoalMinutes(minutes) }
+    }
+
     fun clearError() {
         _errorMessage.value = null
     }
@@ -104,7 +119,8 @@ class ReadingViewModel(
 
 class ReadingViewModelFactory(
     private val bookRepository: BookRepository,
-    private val sessionRepository: ReadingSessionRepository
+    private val sessionRepository: ReadingSessionRepository,
+    private val settingsRepository: ReadingSettingsRepository
 ) : ViewModelProvider.Factory {
 
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -112,7 +128,8 @@ class ReadingViewModelFactory(
             @Suppress("UNCHECKED_CAST")
             return ReadingViewModel(
                 bookRepository,
-                sessionRepository
+                sessionRepository,
+                settingsRepository
             ) as T
         }
 

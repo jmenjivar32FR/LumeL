@@ -7,6 +7,8 @@ interface ReadingSessionRepository {
 
     fun observeCurrentSession(): Flow<ReadingSession?>
 
+    fun observeCompletedSessions(): Flow<List<ReadingSession>>
+
     suspend fun startSession(
         bookId: Long,
         startedAtEpochMillis: Long,

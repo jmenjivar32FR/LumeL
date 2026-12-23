@@ -4,8 +4,10 @@ import android.content.Context
 import com.lumel.app.data.local.LumeLDatabase
 import com.lumel.app.data.repository.OfflineBookRepository
 import com.lumel.app.data.repository.OfflineReadingSessionRepository
+import com.lumel.app.data.repository.OfflineReadingSettingsRepository
 import com.lumel.app.domain.repository.BookRepository
 import com.lumel.app.domain.repository.ReadingSessionRepository
+import com.lumel.app.domain.repository.ReadingSettingsRepository
 
 class AppContainer(context: Context) {
 
@@ -19,5 +21,8 @@ class AppContainer(context: Context) {
         )
 
     val readingSessionRepository: ReadingSessionRepository =
-        OfflineReadingSessionRepository(database)
+        OfflineReadingSessionRepository(database, context)
+
+    val readingSettingsRepository: ReadingSettingsRepository =
+        OfflineReadingSettingsRepository(context)
 }

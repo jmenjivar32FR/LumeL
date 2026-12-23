@@ -14,6 +14,10 @@ data class ReadingSession(
 ) {
 
     init {
+        require(startedAtEpochMillis >= 0L) {
+            "Session start timestamp cannot be negative"
+        }
+
         require(startPage >= 0) {
             "Start page cannot be negative"
         }
@@ -31,6 +35,7 @@ data class ReadingSession(
                 require(endPage == null)
                 require(finishedAtEpochMillis == null)
                 require(runningSinceElapsedRealtimeMillis != null)
+                require(requireNotNull(runningSinceElapsedRealtimeMillis) >= 0L)
             }
 
             ReadingSessionStatus.PAUSED,
@@ -146,5 +151,11 @@ data class ReadingSession(
             runningSinceElapsedRealtimeMillis = null,
             status = ReadingSessionStatus.INTERRUPTED
         )
+    }
+
+    fun hasValidElapsedAnchor(elapsedRealtimeNowMillis: Long): Boolean {
+        if (status != ReadingSessionStatus.RUNNING) return true
+        val anchor = runningSinceElapsedRealtimeMillis ?: return false
+        return elapsedRealtimeNowMillis >= anchor
     }
 }

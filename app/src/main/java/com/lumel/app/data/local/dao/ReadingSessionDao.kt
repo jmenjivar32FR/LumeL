@@ -69,6 +69,15 @@ interface ReadingSessionDao {
 
     @Query(
         """
+        SELECT * FROM reading_sessions
+        WHERE status = 'COMPLETED'
+        ORDER BY finishedAtEpochMillis DESC
+        """
+    )
+    fun observeCompletedSessions(): Flow<List<ReadingSessionEntity>>
+
+    @Query(
+        """
     SELECT * FROM reading_sessions
     WHERE status IN ('RUNNING', 'PAUSED', 'INTERRUPTED')
     ORDER BY startedAtEpochMillis DESC

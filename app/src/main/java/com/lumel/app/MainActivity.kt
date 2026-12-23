@@ -38,7 +38,8 @@ class MainActivity : ComponentActivity() {
                 val readingViewModel: ReadingViewModel = viewModel(
                     factory = ReadingViewModelFactory(
                         container.bookRepository,
-                        container.readingSessionRepository
+                        container.readingSessionRepository,
+                        container.readingSettingsRepository
                     )
                 )
 
